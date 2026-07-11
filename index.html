@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>오스트리아 가족 여행</title>
+    <meta name="description" content="오스트리아 3박 4일 가족 여행 일정 및 가이드">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style>
+        /* Design System - Apple Minimalist */
+        :root {
+            --bg-color: #FBFBFD;
+            --surface-color: #FFFFFF;
+            --text-primary: #1D1D1F;
+            --text-secondary: #86868B;
+            --accent-color: #AF9A8B; /* 오스트리아 감성의 크림 베이지 */
+            --border-color: #E5E5EA;
+            --nav-bg: rgba(255, 255, 255, 0.85);
+            --shadow: 0 4px 14px rgba(0,0,0,0.06);
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.5;
+            padding-bottom: 90px; /* 하단 네비게이션 공간 */
+            scroll-behavior: smooth;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 600px; /* 모바일 중심 반응형 */
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 24px;
+            padding-top: 20px;
+        }
+        h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+        .subtitle { color: var(--text-secondary); font-size: 15px; margin-top: 4px; }
+
+        /* Card Style */
+        .card {
+            background: var(--surface-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--border-color);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Itinerary Accordion */
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: var(--surface-color);
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+            font-weight: 600;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+        .day-content {
+            display: none;
+            padding: 0 10px 20px 10px;
+        }
+        .day-content.open { display: block; }
+
+        /* Timeline */
+        .timeline-item {
+            position: relative;
+            padding-left: 24px;
+            margin-bottom: 20px;
+            border-left: 2px solid var(--border-color);
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 4px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-color);
+        }
+        .time { font-size: 13px; color: var(--accent-color); font-weight: 600; margin-bottom: 4px;}
+        .title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+        .desc { font-size: 14px; color: var(--text-secondary); }
+        .tag {
+            display: inline-block;
+            background: #F2F2F7;
+            color: var(--text-primary);
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            margin-right: 4px;
+            margin-top: 6px;
+        }
+        .tag.alert { background: #FFD60A; color: #000; font-weight: 600; }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 calc(12px + env(safe-area-inset-bottom));
+            z-index: 1000;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 11px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .nav-item.active { color: var(--accent-color); font-weight: 600; }
+        .nav-icon { font-size: 20px; margin-bottom: 4px; }
+
+        /* Forms & Buttons */
+        textarea {
+            width: 100%;
+            height: 200px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 15px;
+            font-family: inherit;
+            resize: none;
+            margin-bottom: 12px;
+            background: #FBFBFD;
+        }
+        textarea:focus { outline: none; border-color: var(--accent-color); }
+        
+        .btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            margin-top: 8px;
+        }
+
+        /* Utility */
+        .map-frame {
+            width: 100%;
+            height: 350px;
+            border: none;
+            border-radius: var(--radius);
+            background: #E5E5EA; /* 로딩 전 배경 */
+        }
+        .external-link {
+            color: #007AFF;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="home" class="section active">
+            <header>
+                <h1>오스트리아 여행 🇦🇹</h1>
+                <div class="subtitle">잘츠부르크 • 할슈타트 • 아드몬트 • 빈</div>
+            </header>
+            
+            <div class="card">
+                <h3>여행 요약</h3>
+                <p class="desc" style="margin-top: 8px;"><strong>기간:</strong> 3박 4일 (수~토 일정 추천)</p>
+                <p class="desc"><strong>이동:</strong> 렌터카 및 도보</p>
+                <p class="desc"><strong>필수:</strong> 현금 선호 국가</p>
+                
+                <div style="margin-top: 20px;">
+                    <span style="font-size: 13px; font-weight:600;">진행률 (샘플)</span>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar" style="width: 25%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>예약 필수 체크리스트</h3>
+                <div style="margin-top: 12px;">
+                    <label style="display: block; margin-bottom: 8px;"><input type="checkbox" class="save-chk" id="chk-rent"> 렌터카</label>
+                    <label style="display: block; margin-bottom: 8px;"><input type="checkbox" class="save-chk" id="chk-hotel"> 숙소</label>
+                    <label style="display: block; margin-bottom: 8px;"><input type="checkbox" class="save-chk" id="chk-belve"> 벨베데레 궁전 (상궁, 사전예약 필수)</label>
+                    <label style="display: block; margin-bottom: 8px;"><input type="checkbox" class="save-chk" id="chk-schon"> 쇤부른 궁전 (사전예약 필수)</label>
+                    <label style="display: block; margin-bottom: 8px;"><input type="checkbox" class="save-chk" id="chk-figl"> 피그뮐러 (사전예약 필수, 1호점 휴무주의)</label>
+                    <label style="display: block; margin-bottom: 8px;"><input type="checkbox" class="save-chk" id="chk-food"> 기타 식당 (선택)</label>
+                </div>
+            </div>
+
+            <a href="https://weather.com/ko-KR/weather/tenday/l/Salzburg+Salzburg+Austria" target="_blank" class="btn btn-outline" style="text-align: center; display: block; text-decoration: none;">🌤️ 현지 날씨 확인하기</a>
+        </div>
+
+        <div id="itinerary" class="section">
+            <header>
+                <h1>상세 일정 🗓️</h1>
+                <div class="subtitle">일자를 탭하여 자세한 일정을 확인하세요.</div>
+            </header>
+
+            <div class="day-header" onclick="toggleDay('day1')">
+                <span>1일차 : 잘츠부르크</span>
+                <span>▼</span>
+            </div>
+            <div class="day-content" id="day1">
+                <p class="desc" style="margin-bottom: 16px;">
+                    <strong>키워드:</strong> #잘츠부르크노켈 #사과슈트루델 #맥주 #양조장 #잘자흐강<br>
+                    <strong>이동:</strong> 도심 도보 최대 25분
+                </p>
+                <div class="timeline-item">
+                    <div class="time">~ 13:00</div>
+                    <div class="title">잘츠부르크 도착 및 체크인</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">~ 14:00</div>
+                    <div class="title">점심 식사</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">14:00 ~ 16:00</div>
+                    <div class="title">Getreidegasse & 모차르트 생가</div>
+                    <div class="desc">모차르트 생가: 09:00~17:00 / 유료 / 노란색 건물</div>
+                    <span class="tag alert">유료입장</span>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">~ 16:30</div>
+                    <div class="title">마르크트 다리 (도보 이동)</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">16:30 ~ 18:00</div>
+                    <div class="title">미라벨 궁전 및 정원</div>
+                    <div class="desc">08:00~18:00 / 도심에서 도보 10분</div>
+                    <span class="tag">무료개방</span> <span class="tag alert">일요일 휴무</span>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">18:30 ~ 20:00</div>
+                    <div class="title">호엔잘츠부르크 궁전</div>
+                    <div class="desc">~20:00 / 도보 또는 푸니쿨라 이동</div>
+                    <span class="tag alert">유료입장</span>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">20:30 ~</div>
+                    <div class="title">저녁 식사 및 자유 시간</div>
+                </div>
+            </div>
+
+            <div class="day-header" onclick="toggleDay('day2')">
+                <span>2일차 : 할슈타트 ➔ 아드몬트</span>
+                <span>▼</span>
+            </div>
+            <div class="day-content" id="day2">
+                <p class="desc" style="margin-bottom: 16px;">
+                    <strong>키워드:</strong> (할슈타트) #호수 #유람선 #겨울왕국 #소금 / (아드몬트) #닭고기요리 #자연<br>
+                    <strong>이동:</strong> 렌터카 (할슈타트 도보 20분, 아드몬트 도보 15분 이내)
+                </p>
+                <div class="timeline-item">
+                    <div class="time">08:00 ~ 11:00</div>
+                    <div class="title">아침 식사 & 대성당 일대</div>
+                    <div class="desc">잘츠부르크 대성당: 09:00~18:00</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">~ 12:30</div>
+                    <div class="title">할슈타트 이동 (렌터카)</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">~ 14:00</div>
+                    <div class="title">점심 식사</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">14:00 ~ 15:00</div>
+                    <div class="title">Beinhaus & 중앙광장</div>
+                    <div class="desc">Beinhaus: 10:00~18:00 / 2유로</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">15:00 ~ 18:00</div>
+                    <div class="title">스카이워크 or 소금광산 or 호숫가</div>
+                    <div class="desc">스카이워크(09:00~19:00, 도보/푸니쿨라), 소금광산 모두 유료</div>
+                    <span class="tag alert">유료</span>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">18:00 ~ 19:30</div>
+                    <div class="title">아드몬트로 이동 (렌터카)</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">~ 20:00</div>
+                    <div class="title">체크인</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">20:00 ~ 22:00</div>
+                    <div class="title">저녁 식사 및 자유시간 (닭고기 요리)</div>
+                </div>
+            </div>
+
+            <div class="day-header" onclick="toggleDay('day3')">
+                <span>3일차 : 아드몬트 ➔ 빈</span>
+                <span>▼</span>
+            </div>
+            <div class="day-content" id="day3">
+                <div class="timeline-item">
+                    <div class="time">~ 09:30</div>
+                    <div class="title">아침 식사</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">10:00 ~ 13:00</div>
+                    <div class="title">아드몬트 수도원 구경</div>
+                    <div class="desc">10:00~17:00 / 20유로 / 도서관, 박물관, 정원 등</div>
+                    <span class="tag alert">월요일 휴무</span>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">13:00 ~ 14:00</div>
+                    <div class="title">점심 식사</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">14:30 ~ 17:30</div>
+                    <div class="title">빈으로 이동 (렌터카)</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">18:00 ~ 20:00</div>
+                    <div class="title">프라터 놀이공원</div>
+                    <div class="desc">11:00~24:00 / 무료입장(기구별 지불) / 관람차 유명<br>도심에서 도보 40분, 트램 20분, 차 15분</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">20:00 ~</div>
+                    <div class="title">저녁 식사 및 빈 도심 구경</div>
+                    <div class="desc">대성당, 빈 시청, 의회의사당(무료), 호프부르크 궁전, 오페라 극장 등</div>
+                </div>
+            </div>
+
+            <div class="day-header" onclick="toggleDay('day4')">
+                <span>4일차 : 빈 ➔ 독일</span>
+                <span>▼</span>
+            </div>
+            <div class="day-content" id="day4">
+                <p class="desc" style="margin-bottom: 16px;">
+                    <strong>키워드:</strong> #비너슈니첼 #피그뮐러<br>
+                    <strong>이동:</strong> 빈 시내 도보 최대 1시간
+                </p>
+                <div class="timeline-item">
+                    <div class="time">~ 08:30</div>
+                    <div class="title">아침 식사</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">09:00 ~ 11:30</div>
+                    <div class="title">벨베데레 궁전 및 정원</div>
+                    <div class="desc">09:00~18:00 / 20유로 / 클림트 <키스>(상궁) / 한국어 가이드</div>
+                    <span class="tag alert">사전예약 필수</span>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">~ 12:00</div>
+                    <div class="title">빈 도심으로 이동</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">12:00 ~ 13:00</div>
+                    <div class="title">점심 식사 (피그뮐러 등)</div>
+                    <span class="tag alert">사전예약 필수</span> <span class="tag alert">1호점 휴무주의</span>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">13:00 ~ 16:00</div>
+                    <div class="title">쇤부른 궁전 or 도심 구경</div>
+                    <div class="desc">08:00~16:30 / 유료 / 거울의 방 / 한국어 가이드 / 도심에서 차 20분, 트램 30분</div>
+                    <span class="tag alert">사전예약 필수</span>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">16:00 ~ 17:00</div>
+                    <div class="title">나슈마르크트 (시장)</div>
+                    <div class="desc">06:00~18:00</div>
+                    <span class="tag alert">일요일 휴무</span>
+                </div>
+                <div class="timeline-item">
+                    <div class="time">17:00 ~</div>
+                    <div class="title">독일로 이동 🚗</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="map" class="section">
+            <header>
+                <h1>동선 안내 🗺️</h1>
+                <div class="subtitle">오스트리아 주요 이동 경로</div>
+            </header>
+            
+            <div class="card">
+                <iframe class="map-frame" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2737637.2405763073!2d11.834015848529598!3d47.67156942940251!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476d079b259d2a75%3A0x400ebf984db8b80!2sAustria!5e0!3m2!1sen!2skr!4v1692790000000!5m2!1sen!2skr" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                
+                <div style="margin-top: 16px;">
+                    <h3 style="font-size: 16px; margin-bottom: 8px;">📍 내비게이션 바로가기</h3>
+                    <a href="https://www.google.com/maps/dir/Salzburg/Hallstatt/Admont/Vienna" target="_blank" class="external-link">🚗 전체 루트 구글맵에서 열기 (잘츠부르크➔할슈타트➔아드몬트➔빈)</a>
+                </div>
+            </div>
+        </div>
+
+        <div id="info" class="section">
+            <header>
+                <h1>관광지 정보 🏛️</h1>
+                <div class="subtitle">입장료 및 운영시간 요약</div>
+            </header>
+
+            <div class="card">
+                <h3>잘츠부르크</h3>
+                <ul style="margin-top:10px; margin-left: 20px; font-size: 14px; color: var(--text-secondary);">
+                    <li><strong>모차르트 생가:</strong> 09:00~17:00 (유료, 노란색 건물)</li>
+                    <li><strong>미라벨 궁전:</strong> 08:00~18:00 (무료, 일요일 휴무)</li>
+                    <li><strong>호엔잘츠부르크:</strong> ~20:00 (유료, 푸니쿨라 탑승 가능)</li>
+                    <li><strong>대성당:</strong> 09:00~18:00</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>할슈타트 & 아드몬트</h3>
+                <ul style="margin-top:10px; margin-left: 20px; font-size: 14px; color: var(--text-secondary);">
+                    <li><strong>Beinhaus:</strong> 10:00~18:00 (2유로)</li>
+                    <li><strong>할슈타트 스카이워크:</strong> 09:00~19:00 (유료)</li>
+                    <li><strong>아드몬트 수도원:</strong> 10:00~17:00 (20유로, 월요일 휴무)</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>빈 (Vienna)</h3>
+                <ul style="margin-top:10px; margin-left: 20px; font-size: 14px; color: var(--text-secondary);">
+                    <li><strong>벨베데레 궁전:</strong> 09:00~18:00 (20유로, 사전예약 필수, 클림트 키스)</li>
+                    <li><strong>쇤부른 궁전:</strong> 08:00~16:30 (유료, 사전예약 필수, 거울의 방)</li>
+                    <li><strong>프라터 놀이공원:</strong> 11:00~24:00 (입장무료, 기구별 지불)</li>
+                    <li><strong>나슈마르크트:</strong> 06:00~18:00 (일요일 휴무)</li>
+                    <li><strong>의회의사당:</strong> 08:00~18:00 (무료)</li>
+                    <li><strong>호프부르크 / 미술사 박물관:</strong> 유료 (미술사 10:00~18:00)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="memo" class="section">
+            <header>
+                <h1>여행 메모 📝</h1>
+                <div class="subtitle">자유롭게 기록하고 저장하세요.</div>
+            </header>
+            
+            <textarea id="memoInput" placeholder="예: 빈 숙소 비밀번호, 렌터카 예약번호 등..."></textarea>
+            <button class="btn" onclick="saveMemo()">💾 메모 저장하기</button>
+            <button class="btn btn-outline" onclick="copyMemo()">📋 클립보드에 복사</button>
+            <p id="saveMsg" style="text-align: center; color: var(--accent-color); font-size: 13px; margin-top: 10px; display: none;">저장되었습니다.</p>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <a class="nav-item active" onclick="switchTab('home', this)">
+            <span class="nav-icon">🏠</span>
+            <span>홈</span>
+        </a>
+        <a class="nav-item" onclick="switchTab('itinerary', this)">
+            <span class="nav-icon">🗓️</span>
+            <span>일정</span>
+        </a>
+        <a class="nav-item" onclick="switchTab('map', this)">
+            <span class="nav-icon">🗺️</span>
+            <span>지도</span>
+        </a>
+        <a class="nav-item" onclick="switchTab('info', this)">
+            <span class="nav-icon">🏛️</span>
+            <span>정보</span>
+        </a>
+        <a class="nav-item" onclick="switchTab('memo', this)">
+            <span class="nav-icon">📝</span>
+            <span>메모</span>
+        </a>
+    </nav>
+
+    <script>
+        // Tab Switching Logic
+        function switchTab(tabId, element) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            
+            // Show target section and active nav
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Accordion Toggle for Itinerary
+        function toggleDay(dayId) {
+            const content = document.getElementById(dayId);
+            if(content.classList.contains('open')) {
+                content.classList.remove('open');
+            } else {
+                // 선택 사항: 다른 창 닫기 원하면 아래 주석 해제
+                // document.querySelectorAll('.day-content').forEach(el => el.classList.remove('open'));
+                content.classList.add('open');
+            }
+        }
+
+        // LocalStorage for Memo
+        const memoInput = document.getElementById('memoInput');
+        const saveMsg = document.getElementById('saveMsg');
+        
+        // Load memo on startup
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedMemo = localStorage.getItem('austriaMemo');
+            if (savedMemo) {
+                memoInput.value = savedMemo;
+            }
+
+            // Load Checkboxes
+            document.querySelectorAll('.save-chk').forEach(chk => {
+                const checked = localStorage.getItem(chk.id) === 'true';
+                chk.checked = checked;
+                
+                // Save on change
+                chk.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+
+        function saveMemo() {
+            localStorage.setItem('austriaMemo', memoInput.value);
+            saveMsg.innerText = "로컬 스토리지에 저장되었습니다.";
+            saveMsg.style.display = 'block';
+            setTimeout(() => saveMsg.style.display = 'none', 2000);
+        }
+
+        function copyMemo() {
+            memoInput.select();
+            document.execCommand('copy');
+            saveMsg.innerText = "클립보드에 복사되었습니다.";
+            saveMsg.style.display = 'block';
+            setTimeout(() => saveMsg.style.display = 'none', 2000);
+        }
+    </script>
+</body>
+</html>
